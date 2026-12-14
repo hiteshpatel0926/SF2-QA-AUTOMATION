@@ -1,0 +1,45 @@
+import { test, expect } from "../fixtures/baseTest.js";
+import { env } from "../config/env.js";
+import { invalidLoginScenarios } from "../test-data/loginData.js";
+import * as allure from 'allure-js-commons';
+
+test.describe("Sign In - SF2 QA", () => {
+  test.beforeEach(async ({ loginPage }) => {
+    await allure.epic("SF2 Application");
+    await allure.feature("Authentication");
+    await allure.story("Sign In");
+    await loginPage.open();
+  });
+
+  // ---------- Negative scenarios (data-driven) ----------
+  for (const data of invalidLoginScenarios) {
+    test(`Negative: ${data.title} @regression`, async ({ loginPage }) => {
+      await loginPage.login(data.email, data.password);
+      await allure.severity("trivial");
+      await expect(loginPage.errorMessage).toBeVisible();
+      await expect(loginPage.signInButton).toBeVisible(); // still on sign-in page
+    });
+  }
+
+  // Extra check for the blank case: fields stay empty
+  test("Negative: Blank fields remain empty after submit @regression", async ({
+    loginPage,
+  }) => {
+    await loginPage.login("", "");
+    await allure.severity("normal");
+    await expect(loginPage.emailInput).toBeEmpty();
+    await expect(loginPage.passwordInput).toBeEmpty();
+  });
+
+  // ---------- Positive scenario ----------
+  test("Positive: Valid email and password @smoke", async ({
+    loginPage,
+    patientsPage,
+    page,
+  }) => {
+    await allure.severity("critical");
+    await loginPage.login(env.username, env.password);
+    await expect(page).toHaveURL(patientsPage.urlPattern, { timeout: 30000 });
+    await expect(page).toHaveTitle(patientsPage.expectedTitle);
+  });
+});
