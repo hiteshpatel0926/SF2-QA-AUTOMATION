@@ -11,10 +11,11 @@ config/env.js          # reads .env via dotenv; required() throws on a missing v
 fixtures/baseTest.js   # extends Playwright `test` with page-object fixtures; re-exports `expect`
 pages/                 # Page Object Model
   BasePage.js          #   shared: constructor(page), navigate(path), getTitle()
-  LoginPage.js         #   locators + open(), login(email, pw), getBuildDetails()
+  LoginPage.js         #   locators + open(), login(email, pw), goToForgotPassword(), getBuildDetails()
+  ForgotPasswordPage.js #  requestResetLink(email), backToSignIn(), confirmationMessage(email)
   PatientsPage.js      #   expectedTitle 'Alopex Health | Patients', urlPattern /patients/
-test-data/             # data-driven scenarios (e.g. invalidLoginScenarios)
-tests/*.spec.js        # specs (login.spec.js, buildInfo.spec.js)
+test-data/             # data-driven scenarios (loginData.js, forgotPasswordData.js)
+tests/*.spec.js        # specs (login, buildInfo, forgotPassword)
 playwright.config.js   # single project "chrome" (channel: 'chrome', installed Google Chrome)
 allurerc.mjs           # Allure 3 report config (awesome plugin, output ./allure-report)
 .github/workflows/playwright.yml  # CI on push/PR to main/master
