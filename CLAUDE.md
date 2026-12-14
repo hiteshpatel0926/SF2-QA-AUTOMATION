@@ -73,12 +73,16 @@ npm run test:allure      # clean → run chrome → generate + open Allure repor
 npm run codegen
 ```
 
-## Known gaps / TODO (as of initial commit)
+## CI (`.github/workflows/playwright.yml`)
 
-- CI workflow does not provide `BASE_URL` / `APP_USERNAME` / `APP_PASSWORD` (add as GitHub
-  secrets → `env:`), otherwise `config/env.js` throws at import.
-- CI installs bundled browsers but the config uses `channel: 'chrome'`; CI needs
-  `npx playwright install --with-deps chrome`. CI also doesn't upload `allure-results`.
+- Runs on push/PR to `main`/`master`, Ubuntu, Node LTS, `npm ci`.
+- Installs Google Chrome via `npx playwright install --with-deps chrome` (matches `channel: 'chrome'`).
+- Needs repo **secrets** `BASE_URL`, `APP_USERNAME`, `APP_PASSWORD`; optional repo **variable**
+  `EXPECTED_BUILD`.
+- Uploads artifacts: `playwright-report`, `allure-results`, `allure-report` (30 days).
+
+## Known gaps / TODO
+
 - `package.json` has `"type": "commonjs"` while sources use ESM `import` (works because
   Playwright transpiles; consider `"type": "module"` for consistency).
 - Comment in `playwright.config.js` mentions Edge but the project uses Google Chrome.
