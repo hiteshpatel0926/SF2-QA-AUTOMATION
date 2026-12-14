@@ -1,0 +1,88 @@
+# SF2 QA Automation — Project Guide
+
+UI test automation for **SF2 (Alopex Health)**, QA environment: `https://qa.sf2.alopexhealth.com`.
+Stack: **Playwright Test (JavaScript, ESM `import` syntax)** + **Allure 3** reporting + `dotenv`.
+The owner builds this framework from scratch with best practices — keep new code consistent with the patterns below.
+
+## Layout
+
+```
+config/env.js          # reads .env via dotenv; required() throws on a missing var; exports `env`
+fixtures/baseTest.js   # extends Playwright `test` with page-object fixtures; re-exports `expect`
+pages/                 # Page Object Model
+  BasePage.js          #   shared: constructor(page), navigate(path), getTitle()
+  LoginPage.js         #   locators + open(), login(email, pw), getBuildDetails()
+  PatientsPage.js      #   expectedTitle 'Alopex Health | Patients', urlPattern /patients/
+test-data/             # data-driven scenarios (e.g. invalidLoginScenarios)
+tests/*.spec.js        # specs (login.spec.js, buildInfo.spec.js)
+playwright.config.js   # single project "chrome" (channel: 'chrome', installed Google Chrome)
+allurerc.mjs           # Allure 3 report config (awesome plugin, output ./allure-report)
+.github/workflows/playwright.yml  # CI on push/PR to main/master
+```
+
+## Environment variables (`.env`, git-ignored)
+
+| Var | Purpose |
+|---|---|
+| `BASE_URL` | App URL; used as Playwright `baseURL` so tests call `page.goto('/')` |
+| `APP_USERNAME` / `APP_PASSWORD` | Valid login credentials (required) |
+| `EXPECTED_BUILD` | Optional; regression test compares deployed build hash, skips if unset |
+
+Never hard-code credentials or URLs — always go through `env` from `config/env.js`.
+
+## Conventions (follow these when adding code)
+
+- **Page objects**: one class per page in `pages/`, `extends BasePage`, locators defined as
+  properties in the constructor, actions as `async` methods. No assertions inside page objects
+  (they return data/locators; specs assert).
+- **Locators**: prefer user-facing locators — `getByRole(..., { name })`, `getByText`, `getByLabel`.
+  Fall back to CSS + `.filter({ hasText })` only when needed.
+- **Fixtures**: every new page object is registered in `fixtures/baseTest.js`
+  (`newPage: async ({ page }, use) => use(new NewPage(page))`).
+- **Specs**: import `{ test, expect }` from `../fixtures/baseTest.js` (never directly from
+  `@playwright/test`). Use `test.describe("<Feature> - SF2 QA")` and a `beforeEach` that sets
+  Allure `epic("SF2 Application")`, `feature(...)`, `story(...)` and opens the page.
+- **Test names**: prefix `Positive:` / `Negative:` where it fits; tag with `@smoke` or
+  `@regression` in the title (run via `--grep`).
+- **Allure**: `import * as allure from "allure-js-commons"`; set `allure.severity(...)`
+  (critical / normal / trivial) per test; use `allure.parameter` / `allure.attachment` for
+  useful run data.
+- **Data-driven tests**: put scenarios in `test-data/*.js` as arrays of `{ title, ...fields }`
+  and loop `for (const data of scenarios) test(...)`.
+- **Waits**: rely on web-first assertions (`await expect(locator).toBeVisible()`) and
+  `locator.waitFor()`; no fixed `waitForTimeout`.
+
+## Config highlights
+
+- Timeouts: test 60s, expect 5s, action 15s, navigation 45s.
+- `fullyParallel: false`; CI: `retries: 2`, `workers: 2`, `forbidOnly`.
+- Artifacts: trace on first retry, screenshot only on failure, video retained on failure.
+- Reporters: `list`, `html` (never auto-open), `allure-playwright` (→ `allure-results/`).
+- Only the `chrome` project is enabled (company security blocks bundled Chromium on Windows —
+  "spawn EPERM"); bundled chromium/firefox/webkit projects are commented out.
+
+## Commands
+
+```bash
+npm test                 # all tests
+npm run test:smoke       # @smoke
+npm run test:regression  # @regression
+npm run test:headed | test:ui | test:chrome
+npm run report           # Playwright HTML report
+npm run test:allure      # clean → run chrome → generate + open Allure report
+npm run codegen
+```
+
+## CI (`.github/workflows/playwright.yml`)
+
+- Runs on push/PR to `main`/`master`, Ubuntu, Node LTS, `npm ci`.
+- Installs Google Chrome via `npx playwright install --with-deps chrome` (matches `channel: 'chrome'`).
+- Needs repo **secrets** `BASE_URL`, `APP_USERNAME`, `APP_PASSWORD`; optional repo **variable**
+  `EXPECTED_BUILD`.
+- Uploads artifacts: `playwright-report`, `allure-results`, `allure-report` (30 days).
+
+## Known gaps / TODO
+
+- `package.json` has `"type": "commonjs"` while sources use ESM `import` (works because
+  Playwright transpiles; consider `"type": "module"` for consistency).
+- Comment in `playwright.config.js` mentions Edge but the project uses Google Chrome.

@@ -8,20 +8,44 @@ jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
+    env:
+      # Required by config/env.js — add these under Settings > Secrets and variables > Actions
+      BASE_URL: ${{ secrets.BASE_URL }}
+      APP_USERNAME: ${{ secrets.APP_USERNAME }}
+      APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+      # Optional: build hash checked by buildInfo.spec.js (test is skipped when empty)
+      EXPECTED_BUILD: ${{ vars.EXPECTED_BUILD }}
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
       with:
         node-version: lts/*
+        cache: npm
     - name: Install dependencies
       run: npm ci
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
+    # playwright.config.js uses channel: 'chrome', so install Google Chrome (not bundled Chromium)
+    - name: Install Google Chrome for Playwright
+      run: npx playwright install --with-deps chrome
     - name: Run Playwright tests
       run: npx playwright test
+    - name: Generate Allure report
+      if: ${{ !cancelled() }}
+      run: npx allure generate ./allure-results
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
         name: playwright-report
         path: playwright-report/
+        retention-days: 30
+    - uses: actions/upload-artifact@v4
+      if: ${{ !cancelled() }}
+      with:
+        name: allure-results
+        path: allure-results/
+        retention-days: 30
+    - uses: actions/upload-artifact@v4
+      if: ${{ !cancelled() }}
+      with:
+        name: allure-report
+        path: allure-report/
         retention-days: 30
