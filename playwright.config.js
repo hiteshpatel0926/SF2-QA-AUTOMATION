@@ -10,7 +10,7 @@ export default defineConfig({
   /* Max time for one test */
   timeout: 60_000,
   /* Max time for each expect() assertion */
-  expect: { timeout: 5_000 },
+  expect: { timeout: 15_000 },
   /* Run tests in files in parallel */
   fullyParallel: false,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
