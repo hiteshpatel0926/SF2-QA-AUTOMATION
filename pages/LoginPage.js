@@ -7,6 +7,8 @@ export class LoginPage extends BasePage {
     this.passwordInput = page.getByRole('textbox', { name: 'Password' });
     this.signInButton  = page.getByRole('button', { name: 'Sign in' });
     this.errorMessage  = page.getByText('Sign in failed. Please try again.');
+    this.heading       = page.getByRole('heading', { name: 'Sign in' });
+    this.forgotPasswordLink = page.getByRole('link', { name: 'Forgot your password?' });
     this.buildInfo     = page
       .locator('p.text-muted-foreground')
       .filter({ hasText: /Version\s+\S+\s+\(build\s+[0-9a-f]+\)/i });
@@ -22,6 +24,10 @@ export class LoginPage extends BasePage {
     if (email)    await this.emailInput.fill(email);
     if (password) await this.passwordInput.fill(password);
     await this.signInButton.click();
+  }
+
+  async goToForgotPassword() {
+    await this.forgotPasswordLink.click();
   }
 
   // Parses "Version QA (build c972b1a) · QA"
