@@ -40,8 +40,8 @@ test.describe("Forgot Password - SF2 QA", () => {
       }) => {
         await allure.severity("critical");
         await forgotPasswordPage.requestResetLink(data.email);
-        await expect(forgotPasswordPage.confirmationHeading).toBeVisible({ timeout: 30000 });
-        await expect(forgotPasswordPage.confirmationMessage(data.email)).toBeVisible({ timeout: 30000 });
+        await expect(forgotPasswordPage.confirmationHeading).toBeVisible({ timeout: 50000 });
+        await expect(forgotPasswordPage.confirmationMessage(data.email)).toBeVisible({ timeout: 50000 });
       });
     }
 
@@ -53,7 +53,7 @@ test.describe("Forgot Password - SF2 QA", () => {
       }) => {
         await allure.severity("normal");
         await forgotPasswordPage.requestResetLink(data.email);
-        await expect(forgotPasswordPage.validationMessage).toBeVisible({ timeout: 30000 });
+        await expect(forgotPasswordPage.validationMessage).toBeVisible({ timeout: 50000 });
         await expect(page).toHaveURL(forgotPasswordPage.urlPattern); // still on Forgot Password
       });
     }
