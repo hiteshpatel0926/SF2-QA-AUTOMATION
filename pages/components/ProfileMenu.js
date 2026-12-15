@@ -18,8 +18,14 @@ export class ProfileMenu extends BasePage {
     await this.profileButton.click();
   }
 
+  // Use when the menu is already open
+  async clickLogOut() {
+    await this.logOutItem.click();
+  }
+
+  // Opens the menu, then logs out
   async logOut() {
     await this.open();
-    await this.logOutItem.click();
+    await this.clickLogOut();
   }
 }
