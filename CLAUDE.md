@@ -13,9 +13,11 @@ pages/                 # Page Object Model
   BasePage.js          #   shared: constructor(page), navigate(path), getTitle()
   LoginPage.js         #   locators + open(), login(email, pw), goToForgotPassword(), getBuildDetails()
   ForgotPasswordPage.js #  requestResetLink(email), backToSignIn(), confirmationMessage(email)
-  PatientsPage.js      #   expectedTitle 'Alopex Health | Patients', urlPattern /patients/
-test-data/             # data-driven scenarios (loginData.js, forgotPasswordData.js)
-tests/*.spec.js        # specs (login, buildInfo, forgotPassword)
+  PatientsPage.js      #   expectedTitle 'Alopex Health | Patients', urlPattern /patients/, heading
+  components/          #   shared UI parts present on many pages (extend BasePage too)
+    ProfileMenu.js     #     header profile button + menu: open(), menuItem(name), logOut()
+test-data/             # data-driven scenarios (loginData, forgotPasswordData, profileMenuData)
+tests/*.spec.js        # specs (login, buildInfo, forgotPassword, profileMenu)
 playwright.config.js   # single project "chrome" (channel: 'chrome', installed Google Chrome)
 allurerc.mjs           # Allure 3 report config (awesome plugin, output ./allure-report)
 .github/workflows/playwright.yml  # CI on push/PR to main/master
@@ -28,6 +30,7 @@ allurerc.mjs           # Allure 3 report config (awesome plugin, output ./allure
 | `BASE_URL` | App URL; used as Playwright `baseURL` so tests call `page.goto('/')` |
 | `APP_USERNAME` / `APP_PASSWORD` | Valid login credentials (required) |
 | `EXPECTED_BUILD` | Optional; regression test compares deployed build hash, skips if unset |
+| `APP_DISPLAY_NAME` | Optional; user's name on the header profile button; profile menu tests skip if unset |
 
 Never hard-code credentials or URLs — always go through `env` from `config/env.js`.
 
@@ -78,8 +81,8 @@ npm run codegen
 
 - Runs on push/PR to `main`/`master`, Ubuntu, Node LTS, `npm ci`.
 - Installs Google Chrome via `npx playwright install --with-deps chrome` (matches `channel: 'chrome'`).
-- Needs repo **secrets** `BASE_URL`, `APP_USERNAME`, `APP_PASSWORD`; optional repo **variable**
-  `EXPECTED_BUILD`.
+- Needs repo **secrets** `BASE_URL`, `APP_USERNAME`, `APP_PASSWORD`; optional repo **variables**
+  `EXPECTED_BUILD`, `APP_DISPLAY_NAME`.
 - Uploads artifacts: `playwright-report`, `allure-results`, `allure-report` (30 days).
 
 ## Known gaps / TODO

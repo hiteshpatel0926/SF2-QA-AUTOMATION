@@ -15,6 +15,8 @@ jobs:
       APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
       # Optional: build hash checked by buildInfo.spec.js (test is skipped when empty)
       EXPECTED_BUILD: ${{ vars.EXPECTED_BUILD }}
+      # Optional: name on the profile button after sign-in (profileMenu.spec.js is skipped when empty)
+      APP_DISPLAY_NAME: ${{ vars.APP_DISPLAY_NAME }}
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4

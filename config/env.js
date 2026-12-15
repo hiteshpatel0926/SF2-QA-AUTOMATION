@@ -10,4 +10,6 @@ export const env = {
   baseUrl: required('BASE_URL'),
   username: required('APP_USERNAME'),
   password: required('APP_PASSWORD'),
+  // Optional: name shown on the profile button after sign-in (profile menu tests skip if unset)
+  displayName: process.env.APP_DISPLAY_NAME,
 };

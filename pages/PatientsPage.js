@@ -5,5 +5,6 @@ export class PatientsPage extends BasePage {
     super(page);
     this.expectedTitle = 'Alopex Health | Patients';
     this.urlPattern = /patients/;
+    this.heading = page.getByRole('heading', { name: 'Patients' });
   }
 }
