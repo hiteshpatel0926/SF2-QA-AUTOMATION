@@ -15,7 +15,7 @@ pages/                 # Page Object Model
   ForgotPasswordPage.js #  requestResetLink(email), backToSignIn(), confirmationMessage(email)
   PatientsPage.js      #   expectedTitle 'Alopex Health | Patients', urlPattern /patients/, heading
   components/          #   shared UI parts present on many pages (extend BasePage too)
-    ProfileMenu.js     #     header profile button + menu: open(), menuItem(name), logOut()
+    ProfileMenu.js     #     header profile button + menu: open(), menuItem(name), clickLogOut(), logOut()
 test-data/             # data-driven scenarios (loginData, forgotPasswordData, profileMenuData)
 tests/*.spec.js        # specs (login, buildInfo, forgotPassword, profileMenu)
 playwright.config.js   # single project "chrome" (channel: 'chrome', installed Google Chrome)
@@ -53,6 +53,8 @@ Never hard-code credentials or URLs — always go through `env` from `config/env
   useful run data.
 - **Data-driven tests**: put scenarios in `test-data/*.js` as arrays of `{ title, ...fields }`
   and loop `for (const data of scenarios) test(...)`.
+- **Steps**: for a user journey that needs one sign-in (e.g. check menu, then log out), use one
+  test with `test.step(...)` per check instead of repeating the login in several tests.
 - **Waits**: rely on web-first assertions (`await expect(locator).toBeVisible()`) and
   `locator.waitFor()`; no fixed `waitForTimeout`.
 
