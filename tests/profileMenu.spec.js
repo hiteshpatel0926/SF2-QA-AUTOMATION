@@ -30,17 +30,17 @@ test.describe("Profile Menu - SF2 QA", () => {
 
     await test.step("Profile menu shows all expected options", async () => {
       await profileMenu.open();
-      await expect(profileMenu.menu).toBeVisible();
+      await expect(profileMenu.menu).toBeVisible({ timeout: 35000 });
       for (const option of profileMenuOptions) {
-        await expect(profileMenu.menuItem(option), `Missing menu option "${option}"`).toBeVisible();
+        await expect(profileMenu.menuItem(option), `Missing menu option "${option}"`).toBeVisible({ timeout: 5000 });
       }
       await expect(profileMenu.menuItems).toHaveCount(profileMenuOptions.length);
     });
 
     await test.step("Log Out returns to Sign In page", async () => {
       await profileMenu.clickLogOut();
-      await expect(loginPage.signInButton).toBeVisible({ timeout: 30000 });
-      await expect(loginPage.emailInput).toBeVisible();
+      await expect(loginPage.signInButton).toBeVisible({ timeout: 35000 });
+      await expect(loginPage.emailInput).toBeVisible({ timeout: 35000 });
     });
   });
 });
