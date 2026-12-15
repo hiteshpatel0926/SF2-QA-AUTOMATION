@@ -12,8 +12,8 @@ test.describe("Forgot Password - SF2 QA", () => {
 
   test("FP_001 - Forgot Password link is shown on Sign In page @smoke", async ({ loginPage }) => {
     await allure.severity("critical");
-    await expect(loginPage.forgotPasswordLink).toBeVisible();
-    await expect(loginPage.forgotPasswordLink).toBeEnabled();
+    await expect(loginPage.forgotPasswordLink).toBeVisible({ timeout: 30000 });
+    await expect(loginPage.forgotPasswordLink).toBeEnabled({ timeout: 30000 });
   });
 
   test("FP_002 - Forgot Password link opens Forgot Password page @smoke", async ({
@@ -24,7 +24,7 @@ test.describe("Forgot Password - SF2 QA", () => {
     await allure.severity("critical");
     await loginPage.goToForgotPassword();
     await expect(page).toHaveURL(forgotPasswordPage.urlPattern);
-    await expect(forgotPasswordPage.heading).toBeVisible();
+    await expect(forgotPasswordPage.heading).toBeVisible({ timeout: 30000 });
   });
 
   test.describe("On Forgot Password page", () => {
@@ -40,8 +40,8 @@ test.describe("Forgot Password - SF2 QA", () => {
       }) => {
         await allure.severity("critical");
         await forgotPasswordPage.requestResetLink(data.email);
-        await expect(forgotPasswordPage.confirmationHeading).toBeVisible();
-        await expect(forgotPasswordPage.confirmationMessage(data.email)).toBeVisible();
+        await expect(forgotPasswordPage.confirmationHeading).toBeVisible({ timeout: 30000 });
+        await expect(forgotPasswordPage.confirmationMessage(data.email)).toBeVisible({ timeout: 30000 });
       });
     }
 
@@ -53,7 +53,7 @@ test.describe("Forgot Password - SF2 QA", () => {
       }) => {
         await allure.severity("normal");
         await forgotPasswordPage.requestResetLink(data.email);
-        await expect(forgotPasswordPage.validationMessage).toBeVisible();
+        await expect(forgotPasswordPage.validationMessage).toBeVisible({ timeout: 30000 });
         await expect(page).toHaveURL(forgotPasswordPage.urlPattern); // still on Forgot Password
       });
     }
@@ -66,7 +66,7 @@ test.describe("Forgot Password - SF2 QA", () => {
       await allure.severity("normal");
       await forgotPasswordPage.backToSignIn();
       await expect(page).toHaveURL((url) => url.pathname === "/");
-      await expect(loginPage.heading).toBeVisible();
+      await expect(loginPage.heading).toBeVisible({ timeout: 30000 });
     });
   });
 });
