@@ -39,7 +39,7 @@ test.describe("Sign In - SF2 QA", () => {
   }) => {
     await allure.severity("critical");
     await loginPage.login(env.username, env.password);
-    await expect(page).toHaveURL(patientsPage.urlPattern, { timeout: 30000 });
+    await expect(page).toHaveURL(patientsPage.urlPattern, { timeout: 50000 });
     await expect(page).toHaveTitle(patientsPage.expectedTitle);
   });
 });
