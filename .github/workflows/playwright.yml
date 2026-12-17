@@ -4,6 +4,10 @@ on:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+# All runs sign in with the same QA account: run one at a time (queue, don't cancel)
+concurrency:
+  group: qa-shared-account
+  cancel-in-progress: false
 jobs:
   test:
     timeout-minutes: 60

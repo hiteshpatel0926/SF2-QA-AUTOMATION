@@ -14,7 +14,7 @@ test.describe("Sign In - SF2 QA", () => {
 
   // ---------- Negative scenarios (data-driven) ----------
   for (const data of invalidLoginScenarios) {
-    test(`Negative: ${data.title} @regression`, async ({ loginPage }) => {
+    test(`Negative: ${data.title} @regression${data.tag ? ` ${data.tag}` : ""}`, async ({ loginPage }) => {
       await loginPage.login(data.email, data.password);
       await allure.severity("trivial");
       await expect(loginPage.errorMessage).toBeVisible();
