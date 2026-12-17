@@ -8,6 +8,7 @@ The owner builds this framework from scratch with best practices — keep new co
 
 ```
 config/env.js          # reads .env via dotenv; required() throws on a missing var; exports `env`
+config/timeouts.js     # ALL timeouts (test, expect, action, navigation, serverResponse) x TIMEOUT_MULTIPLIER
 fixtures/baseTest.js   # extends Playwright `test` with page-object fixtures; re-exports `expect`
 pages/                 # Page Object Model
   BasePage.js          #   shared: constructor(page), navigate(path), getTitle()
@@ -31,6 +32,7 @@ allurerc.mjs           # Allure 3 report config (awesome plugin, output ./allure
 | `APP_USERNAME` / `APP_PASSWORD` | Valid login credentials (required) |
 | `EXPECTED_BUILD` | Optional; regression test compares deployed build hash, skips if unset |
 | `APP_DISPLAY_NAME` | Optional; user's name on the header profile button; profile menu tests skip if unset |
+| `TIMEOUT_MULTIPLIER` | Optional; scales every timeout in `config/timeouts.js` (e.g. `1.5` when QA is slow). Default `1` |
 
 Never hard-code credentials or URLs — always go through `env` from `config/env.js`.
 
@@ -57,10 +59,15 @@ Never hard-code credentials or URLs — always go through `env` from `config/env
   test with `test.step(...)` per check instead of repeating the login in several tests.
 - **Waits**: rely on web-first assertions (`await expect(locator).toBeVisible()`) and
   `locator.waitFor()`; no fixed `waitForTimeout`.
+- **Timeouts**: never hard-code numbers. Import `{ timeouts }` from `config/timeouts.js`.
+  Checks on an already-loaded page use the default (no option). Waits that follow a backend round
+  trip (sign-in redirect, form submit, log out, page change) use `{ timeout: timeouts.serverResponse }`.
+  To tune for a slow environment, change `TIMEOUT_MULTIPLIER`, not the specs.
 
 ## Config highlights
 
-- Timeouts: test 60s, expect 5s, action 15s, navigation 45s.
+- Timeouts (from `config/timeouts.js`, x `TIMEOUT_MULTIPLIER`): test 150s, expect 15s, action 20s,
+  navigation 60s, serverResponse 60s.
 - `fullyParallel: false`; CI: `retries: 2`, `workers: 2`, `forbidOnly`.
 - Artifacts: trace on first retry, screenshot only on failure, video retained on failure.
 - Reporters: `list`, `html` (never auto-open), `allure-playwright` (→ `allure-results/`).
@@ -84,7 +91,7 @@ npm run codegen
 - Runs on push/PR to `main`/`master`, Ubuntu, Node LTS, `npm ci`.
 - Installs Google Chrome via `npx playwright install --with-deps chrome` (matches `channel: 'chrome'`).
 - Needs repo **secrets** `BASE_URL`, `APP_USERNAME`, `APP_PASSWORD`; optional repo **variables**
-  `EXPECTED_BUILD`, `APP_DISPLAY_NAME`.
+  `EXPECTED_BUILD`, `APP_DISPLAY_NAME`, `TIMEOUT_MULTIPLIER`.
 - Uploads artifacts: `playwright-report`, `allure-results`, `allure-report` (30 days).
 
 ## Known gaps / TODO

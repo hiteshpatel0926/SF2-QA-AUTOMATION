@@ -1,4 +1,5 @@
 import { BasePage } from './BasePage.js';
+import { timeouts } from '../config/timeouts.js';
 
 export class LoginPage extends BasePage {
   constructor(page) {
@@ -16,7 +17,7 @@ export class LoginPage extends BasePage {
 
   async open() {
     await this.page.goto('/', { waitUntil: 'domcontentloaded' });
-    await this.emailInput.waitFor({ state: 'visible' });
+    await this.emailInput.waitFor({ state: 'visible', timeout: timeouts.navigation });
   }
 
   // Blank values are skipped, so you can test empty fields

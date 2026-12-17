@@ -1,5 +1,6 @@
 import { test, expect } from "../fixtures/baseTest.js";
 import { env } from "../config/env.js";
+import { timeouts } from "../config/timeouts.js";
 import { invalidLoginScenarios } from "../test-data/loginData.js";
 import * as allure from 'allure-js-commons';
 
@@ -39,7 +40,7 @@ test.describe("Sign In - SF2 QA", () => {
   }) => {
     await allure.severity("critical");
     await loginPage.login(env.username, env.password);
-    await expect(page).toHaveURL(patientsPage.urlPattern, { timeout: 50000 });
+    await expect(page).toHaveURL(patientsPage.urlPattern, { timeout: timeouts.serverResponse });
     await expect(page).toHaveTitle(patientsPage.expectedTitle);
   });
 });
