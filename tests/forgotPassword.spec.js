@@ -1,6 +1,7 @@
 import { test, expect } from "../fixtures/baseTest.js";
 import { resetRequestScenarios, invalidEmailScenarios } from "../test-data/forgotPasswordData.js";
 import * as allure from "allure-js-commons";
+import { timeouts } from "../config/timeouts.js";
 
 test.describe("Forgot Password - SF2 QA", () => {
   test.beforeEach(async ({ loginPage }) => {
@@ -12,8 +13,8 @@ test.describe("Forgot Password - SF2 QA", () => {
 
   test("FP_001 - Forgot Password link is shown on Sign In page @smoke", async ({ loginPage }) => {
     await allure.severity("critical");
-    await expect(loginPage.forgotPasswordLink).toBeVisible({ timeout: 30000 });
-    await expect(loginPage.forgotPasswordLink).toBeEnabled({ timeout: 30000 });
+    await expect(loginPage.forgotPasswordLink).toBeVisible({ timeout: timeouts.serverResponse });
+    await expect(loginPage.forgotPasswordLink).toBeEnabled({ timeout: timeouts.serverResponse });
   });
 
   test("FP_002 - Forgot Password link opens Forgot Password page @smoke", async ({
@@ -24,7 +25,7 @@ test.describe("Forgot Password - SF2 QA", () => {
     await allure.severity("critical");
     await loginPage.goToForgotPassword();
     await expect(page).toHaveURL(forgotPasswordPage.urlPattern);
-    await expect(forgotPasswordPage.heading).toBeVisible({ timeout: 30000 });
+    await expect(forgotPasswordPage.heading).toBeVisible({ timeout: timeouts.serverResponse });
   });
 
   test.describe("On Forgot Password page", () => {
@@ -40,8 +41,8 @@ test.describe("Forgot Password - SF2 QA", () => {
       }) => {
         await allure.severity("critical");
         await forgotPasswordPage.requestResetLink(data.email);
-        await expect(forgotPasswordPage.confirmationHeading).toBeVisible({ timeout: 50000 });
-        await expect(forgotPasswordPage.confirmationMessage(data.email)).toBeVisible({ timeout: 50000 });
+        await expect(forgotPasswordPage.confirmationHeading).toBeVisible({ timeout: timeouts.serverResponse });
+        await expect(forgotPasswordPage.confirmationMessage(data.email)).toBeVisible({ timeout: timeouts.serverResponse });
       });
     }
 
@@ -53,7 +54,7 @@ test.describe("Forgot Password - SF2 QA", () => {
       }) => {
         await allure.severity("normal");
         await forgotPasswordPage.requestResetLink(data.email);
-        await expect(forgotPasswordPage.validationMessage).toBeVisible({ timeout: 50000 });
+        await expect(forgotPasswordPage.validationMessage).toBeVisible({ timeout: timeouts.serverResponse });
         await expect(page).toHaveURL(forgotPasswordPage.urlPattern); // still on Forgot Password
       });
     }
@@ -66,7 +67,7 @@ test.describe("Forgot Password - SF2 QA", () => {
       await allure.severity("normal");
       await forgotPasswordPage.backToSignIn();
       await expect(page).toHaveURL((url) => url.pathname === "/");
-      await expect(loginPage.heading).toBeVisible({ timeout: 30000 });
+      await expect(loginPage.heading).toBeVisible({ timeout: timeouts.serverResponse });
     });
   });
 });

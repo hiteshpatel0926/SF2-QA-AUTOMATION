@@ -17,6 +17,8 @@ jobs:
       EXPECTED_BUILD: ${{ vars.EXPECTED_BUILD }}
       # Optional: name on the profile button after sign-in (profileMenu.spec.js is skipped when empty)
       APP_DISPLAY_NAME: ${{ vars.APP_DISPLAY_NAME }}
+      # Optional: scales every timeout in config/timeouts.js (e.g. 1.5 when QA is slow; default 1)
+      TIMEOUT_MULTIPLIER: ${{ vars.TIMEOUT_MULTIPLIER }}
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4

@@ -1,5 +1,6 @@
 import { test, expect } from "../fixtures/baseTest.js";
 import { env } from "../config/env.js";
+import { timeouts } from "../config/timeouts.js";
 import { invalidLoginScenarios } from "../test-data/loginData.js";
 import * as allure from 'allure-js-commons';
 
@@ -39,7 +40,11 @@ test.describe("Sign In - SF2 QA", () => {
   }) => {
     await allure.severity("critical");
     await loginPage.login(env.username, env.password);
-    await expect(page).toHaveURL(patientsPage.urlPattern, { timeout: 50000 });
+    // Wait for whichever comes first: the Patients page or the sign-in error.
+    // If the app rejects the credentials, fail now with a clear message instead of timing out.
+    await expect(patientsPage.heading.or(loginPage.errorMessage)).toBeVisible({ timeout: timeouts.serverResponse });
+    expect(await loginPage.errorMessage.isVisible(), 'App rejected valid credentials: "Sign in failed. Please try again." was shown').toBe(false);
+    await expect(page).toHaveURL(patientsPage.urlPattern);
     await expect(page).toHaveTitle(patientsPage.expectedTitle);
   });
 });

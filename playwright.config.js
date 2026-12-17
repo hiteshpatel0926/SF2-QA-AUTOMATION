@@ -1,16 +1,17 @@
 // @ts-check
 import { defineConfig, devices } from "@playwright/test";
 import "dotenv/config"; // loads BASE_URL, APP_USERNAME, APP_PASSWORD from .env
+import { timeouts } from "./config/timeouts.js"; // all timeouts live here
 
 /**
  * @see https://playwright.dev/docs/test-configuration
  */
 export default defineConfig({
   testDir: "./tests",
-  /* Max time for one test */
-  timeout: 60_000,
-  /* Max time for each expect() assertion */
-  expect: { timeout: 15_000 },
+  /* Max time for one test (incl. hooks) - see config/timeouts.js */
+  timeout: timeouts.test,
+  /* Default max time for each expect() assertion */
+  expect: { timeout: timeouts.expect },
   /* Run tests in files in parallel */
   fullyParallel: false,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -44,8 +45,8 @@ export default defineConfig({
   use: {
     /* https://qa.sf2.alopexhealth.com (from .env) - lets tests use page.goto('/') */
     baseURL: process.env.BASE_URL,
-    navigationTimeout: 45_000, // page.goto
-    actionTimeout: 15_000, // click, fill
+    navigationTimeout: timeouts.navigation, // page.goto
+    actionTimeout: timeouts.action, // click, fill, waitFor
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
