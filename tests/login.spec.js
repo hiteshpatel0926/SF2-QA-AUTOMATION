@@ -40,7 +40,11 @@ test.describe("Sign In - SF2 QA", () => {
   }) => {
     await allure.severity("critical");
     await loginPage.login(env.username, env.password);
-    await expect(page).toHaveURL(patientsPage.urlPattern, { timeout: timeouts.serverResponse });
+    // Wait for whichever comes first: the Patients page or the sign-in error.
+    // If the app rejects the credentials, fail now with a clear message instead of timing out.
+    await expect(patientsPage.heading.or(loginPage.errorMessage)).toBeVisible({ timeout: timeouts.serverResponse });
+    expect(await loginPage.errorMessage.isVisible(), 'App rejected valid credentials: "Sign in failed. Please try again." was shown').toBe(false);
+    await expect(page).toHaveURL(patientsPage.urlPattern);
     await expect(page).toHaveTitle(patientsPage.expectedTitle);
   });
 });

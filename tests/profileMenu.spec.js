@@ -13,8 +13,10 @@ test.describe("Profile Menu - SF2 QA", () => {
     await allure.story("Profile Menu and Log Out");
     await loginPage.open();
     await loginPage.login(env.username, env.password);
-    await expect(page).toHaveURL(patientsPage.urlPattern, { timeout: timeouts.serverResponse });
-    await expect(patientsPage.heading).toBeVisible({ timeout: timeouts.serverResponse });
+    // Patients page or sign-in error, whichever comes first (fails fast if the app rejects the login)
+    await expect(patientsPage.heading.or(loginPage.errorMessage)).toBeVisible({ timeout: timeouts.serverResponse });
+    expect(await loginPage.errorMessage.isVisible(), 'App rejected valid credentials: "Sign in failed. Please try again." was shown').toBe(false);
+    await expect(page).toHaveURL(patientsPage.urlPattern);
   });
 
   // One sign-in: each check is a step, Log Out is the final step
