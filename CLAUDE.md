@@ -19,7 +19,7 @@ pages/                 # Page Object Model
     ProfileMenu.js     #     header profile button + menu: open(), menuItem(name), clickLogOut(), logOut()
 test-data/             # data-driven scenarios (loginData, forgotPasswordData, profileMenuData)
 tests/*.spec.js        # specs (login, buildInfo, forgotPassword, profileMenu)
-playwright.config.js   # single project "chrome" (channel: 'chrome', installed Google Chrome)
+playwright.config.js   # projects "chrome" then "chrome-account-state" (both installed Google Chrome)
 allurerc.mjs           # Allure 3 report config (awesome plugin, output ./allure-report)
 .github/workflows/playwright.yml  # CI on push/PR to main/master
 ```
@@ -59,6 +59,10 @@ Never hard-code credentials or URLs — always go through `env` from `config/env
   test with `test.step(...)` per check instead of repeating the login in several tests.
 - **Waits**: rely on web-first assertions (`await expect(locator).toBeVisible()`) and
   `locator.waitFor()`; no fixed `waitForTimeout`.
+- **Shared QA account**: a wrong-password attempt (and possibly a reset request) can block the
+  account for ~60-70s, making later valid sign-ins fail with "Sign in failed". Tag any test that
+  does this on `APP_USERNAME` with `@account-state`: it then runs in the `chrome-account-state`
+  project, after every other test. Never add a valid sign-in to an `@account-state` test.
 - **Timeouts**: never hard-code numbers. Import `{ timeouts }` from `config/timeouts.js`.
   Checks on an already-loaded page use the default (no option). Waits that follow a backend round
   trip (sign-in redirect, form submit, log out, page change) use `{ timeout: timeouts.serverResponse }`.
@@ -71,8 +75,11 @@ Never hard-code credentials or URLs — always go through `env` from `config/env
 - `fullyParallel: false`; CI: `retries: 2`, `workers: 2`, `forbidOnly`.
 - Artifacts: trace on first retry, screenshot only on failure, video retained on failure.
 - Reporters: `list`, `html` (never auto-open), `allure-playwright` (→ `allure-results/`).
-- Only the `chrome` project is enabled (company security blocks bundled Chromium on Windows —
-  "spawn EPERM"); bundled chromium/firefox/webkit projects are commented out.
+- Projects: `chrome` runs everything not tagged `@account-state`; `chrome-account-state` runs the
+  `@account-state` tests as the **teardown** of `chrome`, so it always runs last, even when a
+  `chrome` test fails. It also runs with `--grep` / `--project=chrome` (teardown is never filtered
+  out), so a `@smoke` run includes both `@account-state` tests. Both use installed Google Chrome (company security blocks bundled Chromium on
+  Windows — "spawn EPERM"); bundled chromium/firefox/webkit projects are commented out.
 
 ## Commands
 
@@ -89,6 +96,7 @@ npm run codegen
 ## CI (`.github/workflows/playwright.yml`)
 
 - Runs on push/PR to `main`/`master`, Ubuntu, Node LTS, `npm ci`.
+- `concurrency: qa-shared-account`: one run at a time (others queue), since all runs share one QA account.
 - Installs Google Chrome via `npx playwright install --with-deps chrome` (matches `channel: 'chrome'`).
 - Needs repo **secrets** `BASE_URL`, `APP_USERNAME`, `APP_PASSWORD`; optional repo **variables**
   `EXPECTED_BUILD`, `APP_DISPLAY_NAME`, `TIMEOUT_MULTIPLIER`.

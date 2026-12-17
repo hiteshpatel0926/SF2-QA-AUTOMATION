@@ -10,6 +10,8 @@ export const invalidLoginScenarios = [
     title: 'Valid email and invalid password',
     email: env.username,
     password: 'Wrong@2709',
+    // Wrong password on the shared account can block it briefly: run after all valid sign-ins
+    tag: '@account-state',
   },
   {
     title: 'Invalid email and valid password',

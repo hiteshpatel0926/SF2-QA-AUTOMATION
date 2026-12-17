@@ -6,7 +6,8 @@ export const resetRequestScenarios = [
     id: 'FP_003',
     title: 'Registered email',
     email: env.username,
-    tag: '@smoke',
+    // Reset request on the shared account: run after all valid sign-ins
+    tag: '@smoke @account-state',
   },
   {
     id: 'FP_004',

@@ -58,6 +58,17 @@ export default defineConfig({
     {
       name: "chrome",
       use: { ...devices["Desktop Chrome"], channel: "chrome" },
+      grepInvert: /@account-state/,
+      teardown: "chrome-account-state",
+    },
+
+    /* Tests that can temporarily block the shared QA account (wrong password, reset request).
+       Runs as the teardown of "chrome": only after every "chrome" test has finished (pass or fail),
+       so no valid sign-in follows them. */
+    {
+      name: "chrome-account-state",
+      use: { ...devices["Desktop Chrome"], channel: "chrome" },
+      grep: /@account-state/,
     },
 
     /* Alternative: installed Google Chrome */
