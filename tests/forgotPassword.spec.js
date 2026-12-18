@@ -54,7 +54,11 @@ test.describe("Forgot Password - SF2 QA", () => {
       }) => {
         await allure.severity("normal");
         await forgotPasswordPage.requestResetLink(data.email);
-        await expect(forgotPasswordPage.validationMessage).toBeVisible({ timeout: timeouts.serverResponse });
+        await allure.parameter("Expected message", data.message);
+        await expect(forgotPasswordPage.validationMessage(data.message)).toBeVisible({ timeout: timeouts.serverResponse });
+
+        // The reset request must not have been accepted
+        await expect(forgotPasswordPage.confirmationHeading).toBeHidden();
         await expect(page).toHaveURL(forgotPasswordPage.urlPattern); // still on Forgot Password
       });
     }

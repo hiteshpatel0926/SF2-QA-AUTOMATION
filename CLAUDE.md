@@ -9,14 +9,15 @@ The owner builds this framework from scratch with best practices — keep new co
 ```
 config/env.js          # reads .env via dotenv; required() throws on a missing var; exports `env`
 config/timeouts.js     # ALL timeouts (test, expect, action, navigation, serverResponse) x TIMEOUT_MULTIPLIER
-fixtures/baseTest.js   # extends Playwright `test` with page-object fixtures; re-exports `expect`
+fixtures/baseTest.js   # page-object fixtures + auto `signOutAfterTest` (logs out after every test) and
+                       # auto `failureDiagnostics` (on failure: URL, HTTP errors, ARIA snapshot to log + report); re-exports `expect`
 pages/                 # Page Object Model
   BasePage.js          #   shared: constructor(page), navigate(path), getTitle()
-  LoginPage.js         #   locators + open(), login(email, pw), goToForgotPassword(), getBuildDetails()
+  LoginPage.js         #   locators + open(), login(email, pw) -> sign-in API response (waits out HTTP 429), goToForgotPassword(), getBuildDetails()
   ForgotPasswordPage.js #  requestResetLink(email), backToSignIn(), confirmationMessage(email)
   PatientsPage.js      #   expectedTitle 'Alopex Health | Patients', urlPattern /patients/, heading
   components/          #   shared UI parts present on many pages (extend BasePage too)
-    ProfileMenu.js     #     header profile button + menu: open(), menuItem(name), clickLogOut(), logOut()
+    ProfileMenu.js     #     header profile button + menu: open(), menuItem(name), clickLogOut(), logOut(), logOutIfSignedIn()
 test-data/             # data-driven scenarios (loginData, forgotPasswordData, profileMenuData)
 tests/*.spec.js        # specs (login, buildInfo, forgotPassword, profileMenu)
 playwright.config.js   # projects "chrome" then "chrome-account-state" (both installed Google Chrome)
@@ -59,10 +60,21 @@ Never hard-code credentials or URLs — always go through `env` from `config/env
   test with `test.step(...)` per check instead of repeating the login in several tests.
 - **Waits**: rely on web-first assertions (`await expect(locator).toBeVisible()`) and
   `locator.waitFor()`; no fixed `waitForTimeout`.
-- **Shared QA account**: a wrong-password attempt (and possibly a reset request) can block the
-  account for ~60-70s, making later valid sign-ins fail with "Sign in failed". Tag any test that
-  does this on `APP_USERNAME` with `@account-state`: it then runs in the `chrome-account-state`
-  project, after every other test. Never add a valid sign-in to an `@account-state` test.
+- **Sign-in rate limit**: QA allows **5 sign-in attempts per ~60s** (`POST /auth/login` → HTTP 429
+  `Too Many Requests`, body `issue[0].diagnostics._msBeforeNext`). The UI shows the same
+  "Sign in failed" for 429 as for wrong credentials. Always sign in through `loginPage.login()`: it
+  waits the time the server asks for and retries (up to `timeouts.signInThrottle`), and returns the
+  final API response. Specs assert on it: negative → `status` not 429; positive → `ok()`.
+- **Account-state ordering**: tests that change the shared account's state on `APP_USERNAME`
+  (wrong password, reset request) are tagged `@account-state` and run last in the
+  `chrome-account-state` project. Never add a valid sign-in to an `@account-state` test.
+- **Sessions**: never leave a session open on the shared account. The auto fixture
+  `signOutAfterTest` logs out after every test (pass or fail) when still signed in; don't remove it.
+- **Field validation**: keep each scenario's exact expected message in `test-data` (`message`) and
+  assert it is visible, plus that the request was not accepted (see FP_005/FP_006). The app renders
+  inline messages twice, so page objects use `.filter({ visible: true }).first()`.
+- **Diagnostics**: on failure, `failureDiagnostics` prints the URL, HTTP errors (≥400) and an ARIA
+  snapshot to the CI log. Read it first; CI artifacts are not needed to find the cause.
 - **Timeouts**: never hard-code numbers. Import `{ timeouts }` from `config/timeouts.js`.
   Checks on an already-loaded page use the default (no option). Waits that follow a backend round
   trip (sign-in redirect, form submit, log out, page change) use `{ timeout: timeouts.serverResponse }`.
@@ -71,7 +83,7 @@ Never hard-code credentials or URLs — always go through `env` from `config/env
 ## Config highlights
 
 - Timeouts (from `config/timeouts.js`, x `TIMEOUT_MULTIPLIER`): test 150s, expect 15s, action 20s,
-  navigation 60s, serverResponse 60s.
+  navigation 60s, serverResponse 60s, requestStart 5s, signInThrottle 90s.
 - `fullyParallel: false`; CI: `retries: 2`, `workers: 2`, `forbidOnly`.
 - Artifacts: trace on first retry, screenshot only on failure, video retained on failure.
 - Reporters: `list`, `html` (never auto-open), `allure-playwright` (→ `allure-results/`).
