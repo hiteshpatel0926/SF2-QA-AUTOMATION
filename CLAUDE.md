@@ -9,7 +9,8 @@ The owner builds this framework from scratch with best practices — keep new co
 ```
 config/env.js          # reads .env via dotenv; required() throws on a missing var; exports `env`
 config/timeouts.js     # ALL timeouts (test, expect, action, navigation, serverResponse) x TIMEOUT_MULTIPLIER
-fixtures/baseTest.js   # page-object fixtures + auto `signOutAfterTest` (logs out after every test); re-exports `expect`
+fixtures/baseTest.js   # page-object fixtures + auto `signOutAfterTest` (logs out after every test) and
+                       # auto `failureDiagnostics` (on failure: URL, HTTP errors, ARIA snapshot to log + report); re-exports `expect`
 pages/                 # Page Object Model
   BasePage.js          #   shared: constructor(page), navigate(path), getTitle()
   LoginPage.js         #   locators + open(), login(email, pw), goToForgotPassword(), getBuildDetails()
