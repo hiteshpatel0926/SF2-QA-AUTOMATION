@@ -54,31 +54,8 @@ test.describe("Forgot Password - SF2 QA", () => {
       }) => {
         await allure.severity("normal");
         await forgotPasswordPage.requestResetLink(data.email);
-
-        // Validation may come from the app (message on the page) or from the browser
-        // (required / type=email on the field blocks submit). Either is valid; record which.
-        let shownBy = "none";
-        let shownText = "";
-        await expect
-          .poll(
-            async () => {
-              if (await forgotPasswordPage.validationMessage.isVisible()) {
-                shownBy = "app";
-                shownText = (await forgotPasswordPage.validationMessage.textContent())?.trim() ?? "";
-              } else {
-                const browserText = await forgotPasswordPage.emailBrowserValidationMessage();
-                if (browserText) {
-                  shownBy = "browser";
-                  shownText = browserText;
-                }
-              }
-              return shownBy;
-            },
-            { message: "No validation shown for an invalid email", timeout: timeouts.serverResponse }
-          )
-          .not.toBe("none");
-        await allure.parameter("Validation shown by", shownBy);
-        await allure.parameter("Validation text", shownText);
+        await allure.parameter("Expected message", data.message);
+        await expect(forgotPasswordPage.validationMessage(data.message)).toBeVisible({ timeout: timeouts.serverResponse });
 
         // The reset request must not have been accepted
         await expect(forgotPasswordPage.confirmationHeading).toBeHidden();

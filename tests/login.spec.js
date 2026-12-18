@@ -15,8 +15,10 @@ test.describe("Sign In - SF2 QA", () => {
   // ---------- Negative scenarios (data-driven) ----------
   for (const data of invalidLoginScenarios) {
     test(`Negative: ${data.title} @regression${data.tag ? ` ${data.tag}` : ""}`, async ({ loginPage }) => {
-      await loginPage.login(data.email, data.password);
+      const response = await loginPage.login(data.email, data.password);
       await allure.severity("trivial");
+      // Rejected for the credentials, not because QA throttled the attempt
+      expect(response?.status(), `Sign-in still rate-limited (HTTP 429) after waiting ${loginPage.throttleWaitsMs.length} time(s)`).not.toBe(429);
       await expect(loginPage.errorMessage).toBeVisible();
       await expect(loginPage.signInButton).toBeVisible(); // still on sign-in page
     });
@@ -26,8 +28,9 @@ test.describe("Sign In - SF2 QA", () => {
   test("Negative: Blank fields remain empty after submit @regression", async ({
     loginPage,
   }) => {
-    await loginPage.login("", "");
+    const response = await loginPage.login("", "");
     await allure.severity("normal");
+    expect(response?.status(), `Sign-in still rate-limited (HTTP 429) after waiting ${loginPage.throttleWaitsMs.length} time(s)`).not.toBe(429);
     await expect(loginPage.emailInput).toBeEmpty();
     await expect(loginPage.passwordInput).toBeEmpty();
   });
@@ -39,12 +42,11 @@ test.describe("Sign In - SF2 QA", () => {
     page,
   }) => {
     await allure.severity("critical");
-    await loginPage.login(env.username, env.password);
-    // Wait for whichever comes first: the Patients page or the sign-in error.
-    // If the app rejects the credentials, fail now with a clear message instead of timing out.
-    await expect(patientsPage.heading.or(loginPage.errorMessage)).toBeVisible({ timeout: timeouts.serverResponse });
-    expect(await loginPage.errorMessage.isVisible(), 'App rejected valid credentials: "Sign in failed. Please try again." was shown').toBe(false);
-    await expect(page).toHaveURL(patientsPage.urlPattern);
+    const response = await loginPage.login(env.username, env.password);
+    await allure.parameter("Sign-in rate-limit waits", String(loginPage.throttleWaitsMs.length));
+    expect(response?.status(), `Sign-in still rate-limited (HTTP 429) after waiting ${loginPage.throttleWaitsMs.length} time(s)`).not.toBe(429);
+    expect(response?.ok(), `Sign-in API rejected valid credentials (HTTP ${response?.status()})`).toBe(true);
+    await expect(page).toHaveURL(patientsPage.urlPattern, { timeout: timeouts.serverResponse });
     await expect(page).toHaveTitle(patientsPage.expectedTitle);
   });
 });

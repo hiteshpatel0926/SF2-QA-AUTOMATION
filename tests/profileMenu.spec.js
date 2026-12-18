@@ -12,11 +12,11 @@ test.describe("Profile Menu - SF2 QA", () => {
     await allure.feature("Profile Menu");
     await allure.story("Profile Menu and Log Out");
     await loginPage.open();
-    await loginPage.login(env.username, env.password);
-    // Patients page or sign-in error, whichever comes first (fails fast if the app rejects the login)
-    await expect(patientsPage.heading.or(loginPage.errorMessage)).toBeVisible({ timeout: timeouts.serverResponse });
-    expect(await loginPage.errorMessage.isVisible(), 'App rejected valid credentials: "Sign in failed. Please try again." was shown').toBe(false);
-    await expect(page).toHaveURL(patientsPage.urlPattern);
+    const response = await loginPage.login(env.username, env.password);
+    expect(response?.status(), `Sign-in still rate-limited (HTTP 429) after waiting ${loginPage.throttleWaitsMs.length} time(s)`).not.toBe(429);
+    expect(response?.ok(), `Sign-in API rejected valid credentials (HTTP ${response?.status()})`).toBe(true);
+    await expect(page).toHaveURL(patientsPage.urlPattern, { timeout: timeouts.serverResponse });
+    await expect(patientsPage.heading).toBeVisible({ timeout: timeouts.serverResponse });
   });
 
   // One sign-in: each check is a step, Log Out is the final step

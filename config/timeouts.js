@@ -20,4 +20,6 @@ export const timeouts = {
   action: scale(20_000),         // click, fill, locator.waitFor
   navigation: scale(60_000),     // page.goto and waiting for a page to finish loading
   serverResponse: scale(60_000), // waits for a backend round trip: sign-in redirect, form submit, log out
+  requestStart: scale(5_000),    // how long a click may take to start its API request (else: no request sent)
+  signInThrottle: scale(90_000), // max total wait when sign-in is rate-limited (HTTP 429) before giving up
 };

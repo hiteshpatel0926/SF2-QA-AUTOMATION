@@ -22,10 +22,12 @@ export const invalidEmailScenarios = [
     id: 'FP_005',
     title: 'Blank email',
     email: '',
+    message: 'Email address is required',
   },
   {
     id: 'FP_006',
     title: 'Invalid email format',
     email: 'abc@',
+    message: 'Enter a valid email address',
   },
 ];

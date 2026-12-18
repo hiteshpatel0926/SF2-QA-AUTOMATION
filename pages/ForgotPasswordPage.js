@@ -9,9 +9,6 @@ export class ForgotPasswordPage extends BasePage {
     this.emailInput          = page.locator('#email');
     this.sendResetLinkButton = page.getByRole('button', { name: 'Send reset link' });
     this.backToSignInLink    = page.getByRole('link', { name: 'Back to sign in' });
-    this.validationMessage   = page.getByText(
-      'Valid email address between 3 and 72 characters is required (email)'
-    );
     this.confirmationHeading = page.getByRole('heading', { name: 'Check your email' });
   }
 
@@ -21,10 +18,9 @@ export class ForgotPasswordPage extends BasePage {
     await this.sendResetLinkButton.click();
   }
 
-  // Browser's built-in validation text for the email field ('' if valid, or if the form
-  // skips browser validation with novalidate, so the browser would not block submit)
-  async emailBrowserValidationMessage() {
-    return this.emailInput.evaluate((el) => (el.form && el.form.noValidate ? '' : el.validationMessage));
+  // Inline validation message under the email field (the app renders it twice: take a visible one)
+  validationMessage(text) {
+    return this.page.getByText(text, { exact: true }).filter({ visible: true }).first();
   }
 
   async backToSignIn() {
