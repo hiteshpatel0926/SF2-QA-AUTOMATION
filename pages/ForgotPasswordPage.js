@@ -21,6 +21,12 @@ export class ForgotPasswordPage extends BasePage {
     await this.sendResetLinkButton.click();
   }
 
+  // Browser's built-in validation text for the email field ('' if valid, or if the form
+  // skips browser validation with novalidate, so the browser would not block submit)
+  async emailBrowserValidationMessage() {
+    return this.emailInput.evaluate((el) => (el.form && el.form.noValidate ? '' : el.validationMessage));
+  }
+
   async backToSignIn() {
     await this.backToSignInLink.click();
   }

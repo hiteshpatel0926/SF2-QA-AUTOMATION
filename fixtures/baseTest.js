@@ -9,6 +9,16 @@ export const test = base.extend({
   profileMenu: async ({ page }, use) => {
     await use(new ProfileMenu(page, env.displayName));
   },
+  // Runs for every test: after the test, log out if still signed in (pass or fail),
+  // so no test leaves an open session on the shared QA account.
+  signOutAfterTest: [
+    async ({ page }, use, testInfo) => {
+      await use();
+      const loggedOut = await new ProfileMenu(page, env.displayName).logOutIfSignedIn();
+      if (loggedOut) testInfo.annotations.push({ type: 'cleanup', description: 'Logged out after test' });
+    },
+    { auto: true },
+  ],
   forgotPasswordPage: async ({ page }, use) => {
     await use(new ForgotPasswordPage(page));
   },

@@ -9,14 +9,14 @@ The owner builds this framework from scratch with best practices — keep new co
 ```
 config/env.js          # reads .env via dotenv; required() throws on a missing var; exports `env`
 config/timeouts.js     # ALL timeouts (test, expect, action, navigation, serverResponse) x TIMEOUT_MULTIPLIER
-fixtures/baseTest.js   # extends Playwright `test` with page-object fixtures; re-exports `expect`
+fixtures/baseTest.js   # page-object fixtures + auto `signOutAfterTest` (logs out after every test); re-exports `expect`
 pages/                 # Page Object Model
   BasePage.js          #   shared: constructor(page), navigate(path), getTitle()
   LoginPage.js         #   locators + open(), login(email, pw), goToForgotPassword(), getBuildDetails()
   ForgotPasswordPage.js #  requestResetLink(email), backToSignIn(), confirmationMessage(email)
   PatientsPage.js      #   expectedTitle 'Alopex Health | Patients', urlPattern /patients/, heading
   components/          #   shared UI parts present on many pages (extend BasePage too)
-    ProfileMenu.js     #     header profile button + menu: open(), menuItem(name), clickLogOut(), logOut()
+    ProfileMenu.js     #     header profile button + menu: open(), menuItem(name), clickLogOut(), logOut(), logOutIfSignedIn()
 test-data/             # data-driven scenarios (loginData, forgotPasswordData, profileMenuData)
 tests/*.spec.js        # specs (login, buildInfo, forgotPassword, profileMenu)
 playwright.config.js   # projects "chrome" then "chrome-account-state" (both installed Google Chrome)
@@ -63,6 +63,11 @@ Never hard-code credentials or URLs — always go through `env` from `config/env
   account for ~60-70s, making later valid sign-ins fail with "Sign in failed". Tag any test that
   does this on `APP_USERNAME` with `@account-state`: it then runs in the `chrome-account-state`
   project, after every other test. Never add a valid sign-in to an `@account-state` test.
+- **Sessions**: never leave a session open on the shared account. The auto fixture
+  `signOutAfterTest` logs out after every test (pass or fail) when still signed in; don't remove it.
+- **Field validation**: an invalid-input check accepts the app's message *or* the browser's own
+  validation (`required` / `type=email`, read via `validationMessage`), records which in Allure, and
+  still asserts the request was not accepted (see FP_005/FP_006).
 - **Timeouts**: never hard-code numbers. Import `{ timeouts }` from `config/timeouts.js`.
   Checks on an already-loaded page use the default (no option). Waits that follow a backend round
   trip (sign-in redirect, form submit, log out, page change) use `{ timeout: timeouts.serverResponse }`.
